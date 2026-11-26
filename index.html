@@ -406,7 +406,7 @@
       }
     }
 
-    /* โซนแตะมุมลับแบบล่องหนบน iPad / Touch Screen (มุมล่างซ้าย = เปิดงาน / มุมล่างขวา = รีเซ็ต) */
+    /* โซนแตะมุมลับบน iPad (มุมล่างซ้าย = เปิดงาน / มุมล่างขวา = รีเซ็ต) */
     .secret-zone {
       position: fixed;
       bottom: 0;
@@ -419,6 +419,37 @@
 
     .secret-open { left: 0; }
     .secret-reset { right: 0; }
+
+    /* Layer 40: ปุ่มควบคุมสำหรับทีมงาน */
+    .staff-controls {
+      position: fixed;
+      top: 36px;
+      right: 38px;
+      z-index: 40;
+      display: flex;
+      gap: 8px;
+      opacity: 0.22;
+      transition: opacity 0.25s ease;
+    }
+
+    .staff-controls:hover {
+      opacity: 1;
+    }
+
+    .staff-btn {
+      background: rgba(11, 29, 58, 0.88);
+      border: 1px solid rgba(212, 175, 55, 0.45);
+      color: var(--gold-light);
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+
+    .staff-btn:hover {
+      background: rgba(212, 175, 55, 0.22);
+    }
   </style>
 </head>
 <body>
@@ -432,9 +463,14 @@
     <div class="corner-ornament corner-br"></div>
   </div>
 
-  <!-- ปุ่มลับล่องหนแตะ 2 ครั้งติดกันบน iPad -->
+  <!-- ปุ่มลับแตะ 2 ครั้งติดกันบน iPad -->
   <div class="secret-zone secret-open" id="secretOpenZone" aria-hidden="true"></div>
   <div class="secret-zone secret-reset" id="secretResetZone" aria-hidden="true"></div>
+
+  <div class="staff-controls">
+    <button class="staff-btn" id="fullscreenBtn" title="เข้า/ออก เต็มจอ (F)">Fullscreen [F]</button>
+    <button class="staff-btn" id="resetBtn" title="รีเซ็ตหน้าจอ (R)">Reset [R]</button>
+  </div>
 
   <!-- หน้าหลักก่อนประธานกด -->
   <main class="stage" id="mainStage">
@@ -485,7 +521,7 @@
       countdownCaption: "งานศิลปหัตถกรรมนักเรียน ครั้งที่ 74 • กลุ่มโรงเรียนไร่ขิงพัฒนา",
       countdownFrom: 3,
       stepIntervalMs: 950,
-      doubleTapWindowMs: 420,
+      doubleTapWindowMs: 420, // ระยะเวลาสูงสุดระหว่างการแตะ 2 ครั้งติดกันบน iPad
       videoSrc: ""
     };
 
@@ -508,6 +544,8 @@
     const countdownNumber = document.getElementById("countdownNumber");
     const flashScreen = document.getElementById("flashScreen");
     const openingVideo = document.getElementById("openingVideo");
+    const resetBtn = document.getElementById("resetBtn");
+    const fullscreenBtn = document.getElementById("fullscreenBtn");
     const secretOpenZone = document.getElementById("secretOpenZone");
     const secretResetZone = document.getElementById("secretResetZone");
 
@@ -880,6 +918,7 @@
       }
     }
 
+    // ตัวช่วยตรวจจับการแตะ 2 ครั้งติดกันบน iPad / Touch Screen
     function attachDoubleTap(element, onDoubleTap) {
       let lastTapTime = 0;
       element.addEventListener("pointerdown", (e) => {
@@ -904,6 +943,9 @@
     openBtn.addEventListener("click", (e) => {
       triggerOpening(e.clientX || undefined, e.clientY || undefined);
     });
+
+    resetBtn.addEventListener("click", resetStage);
+    fullscreenBtn.addEventListener("click", toggleFullscreen);
 
     window.addEventListener("keydown", (e) => {
       if (e.code === "Space" || e.code === "Enter") {
